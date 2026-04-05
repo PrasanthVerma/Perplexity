@@ -1,4 +1,5 @@
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
+import { HumanMessage } from "@langchain/core/messages";
 
 const model = new ChatGoogleGenerativeAI({
   model: "gemini-2.5-flash-lite",
@@ -6,13 +7,14 @@ const model = new ChatGoogleGenerativeAI({
 });
 
 
-async function testAI() {
+export async function generateResponse(message) {
   try {
-    const response = await model.invoke(["Why do parrots talk?Explain under 100 words."]);
-    console.log(response.content);
-  } catch (error) {
-    console.error("Error testing AI:", error);
+    const response = await model.invoke([new HumanMessage(message)]);
+    console.log("AI Response:", response.text);
+    return response.text;
+  } catch (err) {
+    console.error("Error generating response:", err);
+    return "Sorry, I couldn't generate a response at this time.";
   }
 }
 
-export default testAI

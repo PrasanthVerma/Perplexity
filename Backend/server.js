@@ -1,6 +1,5 @@
 import app from "./src/app.js";
 import connectDB from "./src/config/database.js";
-import testAi from "./src/services/ai.services.js";
 import http from "http";
 import {initSocket} from "./src/sockets/server.socket.js";
 
@@ -15,4 +14,3 @@ httpServer.listen(process.env.PORT,()=>{
 })
 
 
-// testAi()

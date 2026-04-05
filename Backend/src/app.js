@@ -4,7 +4,7 @@ import cookieParser from "cookie-parser";
 import authRoutes from "./routes/auth.routes.js";
 import cors from "cors";
 import morgan from "morgan";
-
+import chatRoutes from "./routes/chat.routes.js";
 
 dotenv.config();
 
@@ -19,5 +19,7 @@ app.use(cors({
 app.use(morgan("dev"));
 
 app.use("/api/auth", authRoutes);
+
+app.use("/api/chats", chatRoutes)
 
 export default app;
