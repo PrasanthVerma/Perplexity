@@ -21,6 +21,7 @@ async function registerController(req, res) {
 
     const token = jwt.sign(
         {
+            id: user._id,
             email: user.email,
         }, process.env.JWT_SECRET.trim());
     res.cookie("token", token)
@@ -50,6 +51,7 @@ async function loginController(req, res) {
 
     const token = jwt.sign(
         {
+            id: user._id,
             email: user.email,
         }, process.env.JWT_SECRET.trim());
 
