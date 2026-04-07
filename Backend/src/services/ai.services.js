@@ -1,5 +1,5 @@
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
-import { HumanMessage, SystemMessage } from "@langchain/core/messages";
+import { HumanMessage, SystemMessage, AIMessage } from "@langchain/core/messages";
 import { ChatMistralAI } from "@langchain/mistralai"
 
 const geminiModel = new ChatGoogleGenerativeAI({
@@ -12,16 +12,25 @@ const mistralModel = new ChatMistralAI({
   apiKey: process.env.MISTRAL_API_KEY
 })
 
-export async function generateResponse(message) {
-  try {
-    const response = await geminiModel.invoke([new HumanMessage(message)]);
-    console.log("AI Response:", response.text);
-    return response.text;
-  } catch (err) {
-    console.error("Error generating response:", err);
-    return "Sorry, I couldn't generate a response at this time.";
-  }
+export async function generateResponse(messages)
+{
+try {
+  const response = messages.map((msg) => {
+    if (msg.role === "user") {
+      return new HumanMessage(msg.content);
+    } else if (msg.role === "ai") {
+      return new AIMessage(msg.content);
+    }
+  });
+  const result = await geminiModel.invoke(response);
+  console.log("AI Response:", result.text);
+  return result.text;
+} catch (err) {
+  console.error("Error generating response:", err);
+  return "Sorry, I couldn't generate a response at this time.";
 }
+}
+
 
 export async function generateChatTitle(message) {
   try {
