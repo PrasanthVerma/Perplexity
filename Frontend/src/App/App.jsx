@@ -8,7 +8,7 @@ const App = () => {
   const auth = UseAuth()
   const [isInitializing, setIsInitializing] = useState(true)
 
-  useEffect(() => { 
+  useEffect(() => {
     auth.handleGetMe().finally(() => {
       setIsInitializing(false)
     })

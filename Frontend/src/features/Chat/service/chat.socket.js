@@ -1,10 +1,20 @@
-import { io } from "socket.io-client"
+import { io } from "socket.io-client";
+
+let socketInstance = null;
 
 export function initializeSocketConnection() {
-    const socket = io("http://localhost:3000", {
-        withCredentials: true
-    })
-    socket.on("connect", () => {
-        console.log("Connected to socket server", socket.id)
-    })
+    if (!socketInstance) {
+        socketInstance = io("http://localhost:3000", {
+            withCredentials: true
+        });
+
+        socketInstance.on("connect", () => {
+            console.log("Connected to socket server", socketInstance.id);
+        });
+    }
+    return socketInstance;
+}
+
+export function getSocket() {
+    return socketInstance;
 }

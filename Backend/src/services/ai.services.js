@@ -31,6 +31,37 @@ try {
 }
 }
 
+export async function streamResponse(messages, onChunk) {
+  try {
+    const response = messages.map((msg) => {
+      if (msg.role === "user") {
+        return new HumanMessage(msg.content);
+      } else if (msg.role === "ai" || msg.role === "assistant") {
+        return new AIMessage(msg.content);
+      }
+    });
+    
+    // We filter out any undefined elements produced by mapping issues
+    const validResponse = response.filter(r => r !== undefined);
+
+    const stream = await geminiModel.stream(validResponse);
+    let fullText = "";
+    for await (const chunk of stream) {
+      // Chunk content can be a string or structured object in some Langchain versions, but usually a string
+      const textChunk = typeof chunk.content === 'string' ? chunk.content : (chunk.text || "");
+      if (textChunk) {
+        fullText += textChunk;
+        onChunk(textChunk);
+      }
+    }
+    return fullText;
+  } catch (err) {
+    console.error("Error streaming response:", err);
+    onChunk("Sorry, I couldn't generate a response at this time.");
+    return "Sorry, I couldn't generate a response at this time.";
+  }
+}
+
 
 export async function generateChatTitle(message) {
   try {

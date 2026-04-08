@@ -6,5 +6,7 @@ const chatRoutes = Router();
 
 
 chatRoutes.post("/message", authUser, chatContoller.messageController)
+chatRoutes.get("/chats", authUser, chatContoller.getChats)
+chatRoutes.get("/messages/:chatId", authUser, chatContoller.getMessages)
 
 export default chatRoutes

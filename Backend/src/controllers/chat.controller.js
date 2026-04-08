@@ -3,39 +3,45 @@ import chatModel from "../models/chat.model.js"
 import messageModel from "../models/message.model.js"
 
 async function messageController(req, res) {
-    const { message, chat: chatId } = req.body
+    const { message, chat: chatId } = req.body;
 
+    let chatTitle = null;
+    let actualChatId = chatId;
+    
+    try {
+        if (!actualChatId) {
+            chatTitle = await generateChatTitle(message);
+            const chat = await chatModel.create({
+                user: req.user.id,
+                title: chatTitle
+            });
+            actualChatId = chat._id;
+        }
 
-    // console.log(message)
-    // console.log(chatTitle)
-
-    let chatTitle = null, chat = null;
-    if (!chatId) {
-        chatTitle = await generateChatTitle(message);
-        chat = await chatModel.create({
-            user: req.user.id,
-            title: chatTitle
+        const userMessage = await messageModel.create({
+            chat: actualChatId,
+            content: message,
+            role: "user"
         });
+
+        const messages = await messageModel.find({ chat: actualChatId }).sort({ createdAt: 1 });
+        const aiResponse = await generateResponse(messages);
+        
+        const aiMessage = await messageModel.create({
+            chat: actualChatId,
+            content: aiResponse,
+            role: "ai"
+        });
+
+        return res.status(200).json({
+            title: chatTitle,
+            aiMessage: aiMessage,
+            userMessage: userMessage
+        });
+    } catch (error) {
+        console.error("Message Controller Error:", error);
+        return res.status(500).json({ success: false, message: "Error processing your message." });
     }
-
-    const messages = await messageModel.find({ chat: chatId });
-    const aiResponse = await generateResponse(messages);
-    const aiMessage = await messageModel.create({
-        chat: chatId || chat._id,
-        content: aiResponse,
-        role: "ai"
-    })
-    const userMessage = await messageModel.create({
-        chat: chatId || chat._id,
-        content: message,
-        role: "user"
-    })
-
-    return res.status(200).json({
-        title: chatTitle,
-        aiMessage: aiMessage,
-        userMessage: userMessage
-    })
 }
 
 async function getChats(req, res) {

@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter } from "react-router-dom";
 import Login from "../features/Auth/pages/login";
 import Register from "../features/Auth/pages/Register";
 import Dashboard from "../features/Chat/pages/Dashboard";
