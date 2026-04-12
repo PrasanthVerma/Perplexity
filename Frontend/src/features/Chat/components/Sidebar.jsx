@@ -1,9 +1,21 @@
 import React from 'react';
-import { Plus, MessageSquare, Clock, BarChart2, Star, Settings, HelpCircle, Zap } from 'lucide-react';
+import { Plus, MessageSquare, Clock, BarChart2, Star, Settings, HelpCircle, Zap, LogOut } from 'lucide-react';
 import { useSelector } from 'react-redux';
+import { UseAuth } from '../../Auth/hooks/useAuth.js';
+import { useNavigate } from 'react-router-dom';
 
 export const Sidebar = ({ chats, activeChatId, onSelectChat, onNewChat }) => {
     const user = useSelector((state) => state.auth.user);
+    const { handleLogout } = UseAuth();
+    const navigate = useNavigate();
+
+    const onLogout = async () => {
+        const success = await handleLogout();
+        if (success) {
+            navigate('/login');
+        }
+    };
+
     return (
         <aside className="w-64 h-full flex flex-col bg-white dark:bg-[#11121A] border-r border-gray-200 dark:border-white/5 transition-colors duration-200">
             {/* Logo Section */}
@@ -59,6 +71,10 @@ export const Sidebar = ({ chats, activeChatId, onSelectChat, onNewChat }) => {
                     <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:bg-gray-50 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-white transition-colors">
                         <Settings size={18} />
                         Settings
+                    </button>
+                    <button onClick={onLogout} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors">
+                        <LogOut size={18} />
+                        Logout
                     </button>
                 </nav>
                 
