@@ -11,11 +11,10 @@ const Register = () => {
   const navigate = useNavigate();
 
   const handleForm = (e) => {
-    e.preventDefault();
 
+    e.preventDefault();
     handleRegister({ username: name, email, password });
 
-    
   };
 
   return (

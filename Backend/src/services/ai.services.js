@@ -1,6 +1,7 @@
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 import { HumanMessage, SystemMessage, AIMessage } from "@langchain/core/messages";
 import { ChatMistralAI } from "@langchain/mistralai"
+import { tavily } from "@tavily/core";
 
 const geminiModel = new ChatGoogleGenerativeAI({
   model: "gemini-2.5-flash-lite",
@@ -10,41 +11,69 @@ const geminiModel = new ChatGoogleGenerativeAI({
 const mistralModel = new ChatMistralAI({
   model: "mistral-small-latest",
   apiKey: process.env.MISTRAL_API_KEY
-})
+});
 
-export async function generateResponse(messages)
-{
-try {
-  const response = messages.map((msg) => {
+// Initialize Tavily client
+const tvly = tavily({ apiKey: process.env.TAVILY_API_KEY });
+
+async function augmentWithContext(messagesArray) {
+  // Extract the latest user query for web search
+  const lastUserMessage = messagesArray.slice().reverse().find(msg => msg.role === 'user');
+  let contextSnippet = "";
+
+  if (lastUserMessage) {
+    try {
+      const searchResult = await tvly.search(lastUserMessage.content, { 
+        searchDepth: "basic", 
+        maxResults: 3 
+      });
+      
+      if (searchResult.results && searchResult.results.length > 0) {
+        contextSnippet = searchResult.results.map(r => `Source: ${r.url}\nContent: ${r.content}`).join("\n\n");
+      }
+    } catch (error) {
+      console.error("Tavily search error:", error);
+    }
+  }
+
+  // Convert generic message formats to LangChain primitives
+  const langchainMessages = messagesArray.map((msg) => {
     if (msg.role === "user") {
       return new HumanMessage(msg.content);
-    } else if (msg.role === "ai") {
+    } else if (msg.role === "ai" || msg.role === "assistant") {
       return new AIMessage(msg.content);
+    } else if (msg.role === "system") {
+      return new SystemMessage(msg.content);
     }
-  });
-  const result = await geminiModel.invoke(response);
-  console.log("AI Response:", result.text);
-  return result.text;
-} catch (err) {
-  console.error("Error generating response:", err);
-  return "Sorry, I couldn't generate a response at this time.";
+  }).filter(r => r !== undefined);
+
+  // Prepend context to the conversation
+  if (contextSnippet) {
+    langchainMessages.unshift(new SystemMessage(`You are a helpful AI assistant. You have access to the following real-time web search results to help answer the user's query:\n\n${contextSnippet}\n\nUse this information to provide an accurate, up-to-date, and comprehensive answer. Cite the sources using the provided URLs if you use the information.`));
+  } else if (!langchainMessages.some(m => m instanceof SystemMessage)) {
+    langchainMessages.unshift(new SystemMessage(`You are a helpful AI assistant.`));
+  }
+
+  return langchainMessages;
 }
+
+export async function generateResponse(messages) {
+  try {
+    const enhancedMessages = await augmentWithContext(messages);
+    const result = await geminiModel.invoke(enhancedMessages);
+    console.log("AI Response:", result.text);
+    return result.text;
+  } catch (err) {
+    console.error("Error generating response:", err);
+    return "Sorry, I couldn't generate a response at this time.";
+  }
 }
 
 export async function streamResponse(messages, onChunk) {
   try {
-    const response = messages.map((msg) => {
-      if (msg.role === "user") {
-        return new HumanMessage(msg.content);
-      } else if (msg.role === "ai" || msg.role === "assistant") {
-        return new AIMessage(msg.content);
-      }
-    });
-    
-    // We filter out any undefined elements produced by mapping issues
-    const validResponse = response.filter(r => r !== undefined);
+    const enhancedMessages = await augmentWithContext(messages);
 
-    const stream = await geminiModel.stream(validResponse);
+    const stream = await geminiModel.stream(enhancedMessages);
     let fullText = "";
     for await (const chunk of stream) {
       // Chunk content can be a string or structured object in some Langchain versions, but usually a string

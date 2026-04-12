@@ -16,6 +16,7 @@
     "@langchain/google": "^0.1.8",
     "@langchain/google-genai": "^2.1.26",
     "@langchain/mistralai": "^1.0.7",
+    "@tavily/core": "^0.7.2",
     "bcryptjs": "^3.0.3",
     "cookie": "^1.1.1",
     "cookie-parser": "^1.4.7",

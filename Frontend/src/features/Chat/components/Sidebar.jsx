@@ -22,7 +22,7 @@ export const Sidebar = ({ chats, activeChatId, onSelectChat, onNewChat }) => {
             <div className="p-6 pb-4">
                 <div className="flex items-center gap-3 text-indigo-600 dark:text-white font-bold text-xl tracking-tight mb-8">
                     <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white">
-                        <Zap size={20} fill="currentColor" />
+                        <img src="/luminary_logo-1.png" alt="logo" className='w-full h-full object-cover' />
                     </div>
                     Luminary AI
                 </div>
@@ -68,10 +68,6 @@ export const Sidebar = ({ chats, activeChatId, onSelectChat, onNewChat }) => {
             {/* Bottom Actions */}
             <div className="p-4 border-t border-gray-200 dark:border-white/5 space-y-1">
                 <nav className="space-y-1 mb-4">
-                    <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:bg-gray-50 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-white transition-colors">
-                        <Settings size={18} />
-                        Settings
-                    </button>
                     <button onClick={onLogout} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors">
                         <LogOut size={18} />
                         Logout
